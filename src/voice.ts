@@ -6,11 +6,40 @@ const accessibilityPanel = document.querySelector<HTMLDivElement>("#accessibilit
 const fontToggle = document.querySelector<HTMLButtonElement>("#font-toggle");
 const status = document.querySelector<HTMLParagraphElement>("#voice-status");
 
-function paintFont() {
-  if (!fontToggle) return;
-  const enabled = root.classList.contains("vw-dyslexic");
-  fontToggle.setAttribute("aria-pressed", String(enabled));
-  fontToggle.textContent = enabled ? "Use system font" : "Use OpenDyslexic";
+interface ReadingOption {
+  button: HTMLButtonElement | null;
+  className: string;
+  key: string;
+  onValue: string;
+  offValue: string;
+  onLabel: string;
+  offLabel: string;
+  onMessage: string;
+  offMessage: string;
+}
+
+function wireOption(option: ReadingOption) {
+  const { button } = option;
+  if (!button) return;
+
+  const paint = () => {
+    const enabled = root.classList.contains(option.className);
+    button.setAttribute("aria-pressed", String(enabled));
+    button.textContent = enabled ? option.offLabel : option.onLabel;
+  };
+
+  paint();
+  button.addEventListener("click", () => {
+    const enabled = !root.classList.contains(option.className);
+    root.classList.toggle(option.className, enabled);
+    try {
+      localStorage.setItem(option.key, enabled ? option.onValue : option.offValue);
+    } catch {}
+    paint();
+    if (status) {
+      status.textContent = enabled ? option.onMessage : option.offMessage;
+    }
+  });
 }
 
 function closeOptions(returnFocus: boolean) {
@@ -20,20 +49,40 @@ function closeOptions(returnFocus: boolean) {
   if (returnFocus) accessibilityToggle.focus();
 }
 
-paintFont();
+wireOption({
+  button: fontToggle,
+  className: "vw-dyslexic",
+  key: "vw-font",
+  onValue: "opendyslexic",
+  offValue: "system",
+  onLabel: "Use OpenDyslexic",
+  offLabel: "Use system font",
+  onMessage: "OpenDyslexic is on. Your browser remembers this choice.",
+  offMessage: "The system font is back on.",
+});
 
-fontToggle?.addEventListener("click", () => {
-  const enabled = !root.classList.contains("vw-dyslexic");
-  root.classList.toggle("vw-dyslexic", enabled);
-  try {
-    localStorage.setItem("vw-font", enabled ? "opendyslexic" : "system");
-  } catch {}
-  paintFont();
-  if (status) {
-    status.textContent = enabled
-      ? "OpenDyslexic is on. Your browser remembers this choice."
-      : "The system font is back on.";
-  }
+wireOption({
+  button: document.querySelector<HTMLButtonElement>("#text-toggle"),
+  className: "vw-large-text",
+  key: "vw-text-size",
+  onValue: "large",
+  offValue: "standard",
+  onLabel: "Use larger text",
+  offLabel: "Use standard text",
+  onMessage: "Larger text is on. Your browser remembers this choice.",
+  offMessage: "The standard text size is back on.",
+});
+
+wireOption({
+  button: document.querySelector<HTMLButtonElement>("#contrast-toggle"),
+  className: "vw-high-contrast",
+  key: "vw-contrast",
+  onValue: "high",
+  offValue: "standard",
+  onLabel: "Use high contrast",
+  offLabel: "Use standard contrast",
+  onMessage: "High contrast is on. Your browser remembers this choice.",
+  offMessage: "The standard contrast is back on.",
 });
 
 accessibilityToggle?.addEventListener("click", () => {
