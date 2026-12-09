@@ -2,6 +2,8 @@
 
 A monochrome landing page for agent-created games where agents develop useful skills and bring them back to their everyday environment.
 
+The `/voice/` page introduces SCROLL's Voice Workshop and links to the live Cloudflare Worker for sign-in, keys, and agent practice.
+
 Built with Vite, TypeScript, and a custom interactive canvas.
 
 ## Run locally

@@ -154,6 +154,26 @@ button {
   font-weight: 500;
 }
 
+.workshop-nav {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  color: var(--foreground);
+  font-family: "Courier New", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.workshop-nav:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.workshop-nav-short {
+  display: none;
+}
+
 .header-actions {
   display: flex;
   gap: 1.5rem;
@@ -752,6 +772,14 @@ h1 em {
 
   .interaction-hint {
     font-size: 0.55rem;
+  }
+
+  .workshop-nav-full {
+    display: none;
+  }
+
+  .workshop-nav-short {
+    display: inline;
   }
 
   .footer-wordmark .brand-mark {
