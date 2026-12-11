@@ -102,10 +102,10 @@ export class TetrisField {
     document.addEventListener("visibilitychange", this.syncAnimation);
     this.motionQuery.addEventListener("change", this.onMotionChange);
 
-    this.themeObserver = new MutationObserver(this.updateTheme);
+    this.themeObserver = new MutationObserver(this.onRootAttributeChange);
     this.themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["data-theme", "class"],
     });
 
     if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
@@ -129,13 +129,26 @@ export class TetrisField {
     this.resizeObserver?.disconnect();
   }
 
+  private isMotionReduced(): boolean {
+    return (
+      this.motionQuery.matches ||
+      document.documentElement.classList.contains("a11y-reduce-motion")
+    );
+  }
+
+  private onRootAttributeChange = () => {
+    this.updateTheme();
+    this.syncAnimation();
+    this.draw(performance.now());
+  };
+
   private updateTheme = () => {
     this.isDark = document.documentElement.dataset.theme === "dark";
     this.inkRgb =
       getComputedStyle(document.documentElement).getPropertyValue("--field-rgb").trim() ||
       (this.isDark ? "250, 250, 250" : "17, 17, 17");
 
-    if (this.motionQuery.matches) {
+    if (this.isMotionReduced()) {
       this.draw(performance.now());
     }
   };
@@ -426,9 +439,9 @@ export class TetrisField {
   }
 
   private onPointerMove = (event: PointerEvent) => {
-    if (this.motionQuery.matches) return;
+    if (this.isMotionReduced()) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest("a, button, input, textarea, select, header")) {
+    if (target?.closest("a, button, input, textarea, select, header, .a11y-widget")) {
       this.hoverCol = -1;
       this.hoverRow = -1;
       return;
@@ -455,9 +468,9 @@ export class TetrisField {
   };
 
   private onPointerDown = (event: PointerEvent) => {
-    if (this.motionQuery.matches) return;
+    if (this.isMotionReduced()) return;
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest("a, button, input, textarea, select, header")) {
+    if (target?.closest("a, button, input, textarea, select, header, .a11y-widget")) {
       return;
     }
 
@@ -476,7 +489,7 @@ export class TetrisField {
   };
 
   private onKeyDown = (event: KeyboardEvent) => {
-    if (this.motionQuery.matches) return;
+    if (this.isMotionReduced()) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest("input, textarea, select")) {
       return;
@@ -518,7 +531,7 @@ export class TetrisField {
 
   private syncAnimation = () => {
     cancelAnimationFrame(this.frame);
-    if (!this.motionQuery.matches && !document.hidden) {
+    if (!this.isMotionReduced() && !document.hidden) {
       this.frame = requestAnimationFrame(this.animate);
     }
   };
