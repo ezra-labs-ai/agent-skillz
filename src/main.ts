@@ -1,5 +1,5 @@
 import "./style.css";
-import { DotField } from "./dot-field";
+import { TetrisField } from "./tetris-field";
 
 type Theme = "light" | "dark";
 
@@ -20,7 +20,7 @@ function savedTheme(): Theme | null {
 function applyTheme(theme: Theme) {
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
-  themeColor?.setAttribute("content", theme === "dark" ? "#0a0a0a" : "#f5f5f2");
+  themeColor?.setAttribute("content", theme === "dark" ? "#0a0a0b" : "#fafafa");
 
   if (themeToggle) {
     const label = `Switch to ${theme === "dark" ? "light" : "dark"} mode`;
@@ -49,8 +49,8 @@ systemTheme.addEventListener("change", (event) => {
   }
 });
 
-const canvas = document.querySelector<HTMLCanvasElement>("#dot-field");
-const dotField = canvas ? new DotField(canvas) : null;
+const canvas = document.querySelector<HTMLCanvasElement>("#tetris-field");
+const field = canvas ? new TetrisField(canvas) : null;
 
 const year = document.querySelector<HTMLSpanElement>("#current-year");
 if (year) {
@@ -58,5 +58,5 @@ if (year) {
 }
 
 if (import.meta.hot) {
-  import.meta.hot.dispose(() => dotField?.destroy());
+  import.meta.hot.dispose(() => field?.destroy());
 }

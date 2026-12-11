@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" shape-rendering="crispEdges">
   <style>
-    rect { fill: #f5f5f2 } circle { fill: #111 }
-    @media (prefers-color-scheme: dark) { rect { fill: #0a0a0a } circle { fill: #f5f5f2 } }
+    rect { fill: #fafafa } path { fill: #111111 }
+    @media (prefers-color-scheme: dark) { rect { fill: #0a0a0b } path { fill: #fafafa } }
   </style>
-  <rect width="64" height="64" rx="14"/>
-  <circle cx="18" cy="18" r="4"/><circle cx="32" cy="18" r="4"/><circle cx="46" cy="18" r="4"/>
-  <circle cx="18" cy="32" r="4"/><circle cx="32" cy="32" r="6"/><circle cx="46" cy="32" r="4"/>
-  <circle cx="18" cy="46" r="4"/><circle cx="32" cy="46" r="4"/><circle cx="46" cy="46" r="4"/>
+  <rect width="600" height="600" rx="90"/>
+  <g transform="translate(50 62)">
+    <path d="M229 0h43v43h-43ZM239 43h22v28h-22ZM198 71h105v22h-105ZM176 93h22v21h-22ZM303 93h22v21h-22ZM66 114h369v22h-369ZM44 136h22v318h-22ZM435 136h22v318h-22ZM66 453h369v22h-369ZM22 209h22v22h-22ZM0 231h22v88h-22ZM22 319h22v22h-22ZM457 209h22v22h-22ZM479 231h22v88h-22ZM457 319h22v22h-22ZM108 158h285v22h-285ZM87 180h22v186h-22ZM392 180h22v186h-22ZM108 366h285v22h-285ZM161 226h33v17h-33ZM145 243h16v46h-16ZM177 243h33v46h-33ZM161 259h16v30h-16ZM161 289h33v17h-33ZM307 226h33v17h-33ZM291 243h16v46h-16ZM323 243h33v46h-33ZM307 259h16v30h-16ZM307 289h33v17h-33ZM108 409h23v22h-23ZM152 409h22v22h-22ZM284 409h65v22h-65ZM371 409h22v22h-22Z"/>
+  </g>
 </svg>
