@@ -6,6 +6,8 @@ export default defineConfig({
       input: {
         main: "index.html",
         voice: "voice/index.html",
+        privacy: "privacy/index.html",
+        terms: "terms/index.html",
       },
     },
   },

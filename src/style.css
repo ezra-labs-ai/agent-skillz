@@ -627,6 +627,90 @@ html.a11y-high-contrast .inverse-link {
   text-underline-offset: 4px;
 }
 
+.legal-main {
+  width: min(100%, 1520px);
+  margin-inline: auto;
+  padding: clamp(7.5rem, 12vw, 9.5rem) clamp(1.25rem, 4vw, 4.5rem) clamp(4.5rem, 8vw, 6.5rem);
+}
+
+.legal-doc {
+  max-width: 44rem;
+}
+
+.legal-back {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.legal-back:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.legal-doc h1 {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.4rem, 5.5vw, 4.25rem);
+}
+
+.legal-lede {
+  margin-bottom: 3rem;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+.legal-doc section {
+  padding-top: 1.75rem;
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.legal-doc h2 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.legal-doc p,
+.legal-doc li {
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+.legal-doc p {
+  margin-bottom: 0.9rem;
+}
+
+.legal-doc p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-doc ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.35rem;
+}
+
+.legal-doc li + li {
+  margin-top: 0.45rem;
+}
+
+.legal-doc section a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.legal-doc section a:hover {
+  opacity: 0.75;
+}
+
 .a11y-widget {
   position: relative;
 }
