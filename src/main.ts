@@ -177,8 +177,8 @@ document.addEventListener("click", (event) => {
 const canvas = document.querySelector<HTMLCanvasElement>("#tetris-field");
 const field = canvas ? new TetrisField(canvas) : null;
 
-const crowdCanvas = document.querySelector<HTMLCanvasElement>("#crowd-field");
-const crowd = crowdCanvas ? new CrowdField(crowdCanvas) : null;
+const crowdContainer = document.querySelector<HTMLElement>("#crowd-field");
+const crowd = crowdContainer ? new CrowdField(crowdContainer) : null;
 
 const year = document.querySelector<HTMLSpanElement>("#current-year");
 if (year) {

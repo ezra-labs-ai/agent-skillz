@@ -563,14 +563,57 @@ h1 {
 
 .cheer-crowd {
   width: 100%;
+  max-width: 640px;
+  justify-self: end;
   opacity: 0.8;
   user-select: none;
 }
 
-#crowd-field {
+.crowd-stage {
+  width: 100%;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.crowd-grid {
+  display: grid;
+  row-gap: 4px;
+}
+
+.crowd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: clamp(2px, 0.35vw, 4px);
+}
+
+.crowd-row-aisle {
+  padding-bottom: 8px;
+}
+
+.crowd-seat {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 14px;
+  height: 18px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(0);
+  transition: transform 260ms ease;
+}
+
+.crowd-seat.is-cheering {
+  transform: translateY(-6px);
+}
+
+.crowd-seat svg {
   display: block;
   width: 100%;
-  cursor: pointer;
+  max-width: 12px;
+  height: auto;
 }
 
 .inverse-link {
@@ -881,6 +924,10 @@ html.a11y-high-contrast .inverse-link {
   .cheer-inner {
     grid-template-columns: 1fr;
     gap: 3rem;
+  }
+
+  .cheer-crowd {
+    justify-self: start;
   }
 
   .site-footer {
