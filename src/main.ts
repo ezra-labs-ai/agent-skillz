@@ -1,4 +1,5 @@
 import "./style.css";
+import { CrowdField } from "./crowd-field";
 import { TetrisField } from "./tetris-field";
 
 type Theme = "light" | "dark";
@@ -176,11 +177,17 @@ document.addEventListener("click", (event) => {
 const canvas = document.querySelector<HTMLCanvasElement>("#tetris-field");
 const field = canvas ? new TetrisField(canvas) : null;
 
+const crowdCanvas = document.querySelector<HTMLCanvasElement>("#crowd-field");
+const crowd = crowdCanvas ? new CrowdField(crowdCanvas) : null;
+
 const year = document.querySelector<HTMLSpanElement>("#current-year");
 if (year) {
   year.textContent = String(new Date().getFullYear());
 }
 
 if (import.meta.hot) {
-  import.meta.hot.dispose(() => field?.destroy());
+  import.meta.hot.dispose(() => {
+    field?.destroy();
+    crowd?.destroy();
+  });
 }

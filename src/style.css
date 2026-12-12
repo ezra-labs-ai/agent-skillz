@@ -527,17 +527,25 @@ h1 {
 }
 
 .cheer-section {
-  padding-block: clamp(5.5rem, 10vw, 8.5rem);
-  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+  padding-block: clamp(5rem, 9vw, 7.5rem);
   color: var(--inverse-foreground);
   background: var(--inverse-background);
   border-top: 1px solid var(--line);
 }
 
-.cheer-content {
-  width: min(100%, 48rem);
+.cheer-inner {
+  width: min(100%, 1520px);
   margin-inline: auto;
-  text-align: center;
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 2.5rem clamp(2.5rem, 5vw, 5rem);
+  align-items: center;
+}
+
+.cheer-content {
+  max-width: 36rem;
+  text-align: left;
 }
 
 .cheer-content h2 {
@@ -546,11 +554,23 @@ h1 {
 }
 
 .cheer-subline {
-  margin: 1.35rem auto 0;
-  max-width: 40ch;
+  margin: 1.35rem 0 0;
+  max-width: 44ch;
   color: var(--inverse-muted);
   font-size: clamp(1.02rem, 1.4vw, 1.16rem);
   line-height: 1.65;
+}
+
+.cheer-crowd {
+  width: 100%;
+  opacity: 0.8;
+  user-select: none;
+}
+
+#crowd-field {
+  display: block;
+  width: 100%;
+  cursor: pointer;
 }
 
 .inverse-link {
@@ -858,6 +878,11 @@ html.a11y-high-contrast .inverse-link {
 }
 
 @media (max-width: 1050px) {
+  .cheer-inner {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
   .site-footer {
     grid-template-columns: 1fr 1fr;
   }
