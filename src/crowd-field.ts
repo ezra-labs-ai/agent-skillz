@@ -4,9 +4,8 @@ interface WavePoint {
   expiresAt: number;
 }
 
-interface AmbientWave {
+interface StadiumWave {
   startedAt: number;
-  direction: 1 | -1;
   speed: number; // cols per second
   width: number;
 }
@@ -30,14 +29,11 @@ export class CrowdField {
   private offsetY = 0;
 
   private frame = 0;
-  private globalCheerUntil = 0;
+  private running = false;
   private wavePoints: WavePoint[] = [];
-  private ambientWave: AmbientWave | null = null;
-  private nextAmbientAt = 0;
+  private clickWave: StadiumWave | null = null;
   private cheerLevels: Float32Array = new Float32Array(0);
-  private seatPhases: Float32Array = new Float32Array(0);
   private lastTime = 0;
-  private isPointerDown = false;
 
   constructor(canvas: HTMLCanvasElement) {
     const context = canvas.getContext("2d");
@@ -48,15 +44,11 @@ export class CrowdField {
     this.canvas = canvas;
     this.context = context;
     this.resize();
-    this.nextAmbientAt = performance.now() + 900;
-    this.syncAnimation();
 
     window.addEventListener("resize", this.resize);
     this.canvas.addEventListener("pointermove", this.onPointerMove, { passive: true });
     this.canvas.addEventListener("pointerdown", this.onPointerDown, { passive: true });
-    window.addEventListener("pointerup", this.onPointerUp, { passive: true });
-    this.canvas.addEventListener("pointerleave", this.onPointerLeave, { passive: true });
-    document.addEventListener("visibilitychange", this.syncAnimation);
+    document.addEventListener("visibilitychange", this.onVisibilityChange);
     this.motionQuery.addEventListener("change", this.onMotionChange);
 
     this.rootObserver = new MutationObserver(this.onMotionChange);
@@ -74,13 +66,11 @@ export class CrowdField {
   }
 
   destroy() {
-    cancelAnimationFrame(this.frame);
+    this.stopLoop();
     window.removeEventListener("resize", this.resize);
     this.canvas.removeEventListener("pointermove", this.onPointerMove);
     this.canvas.removeEventListener("pointerdown", this.onPointerDown);
-    window.removeEventListener("pointerup", this.onPointerUp);
-    this.canvas.removeEventListener("pointerleave", this.onPointerLeave);
-    document.removeEventListener("visibilitychange", this.syncAnimation);
+    document.removeEventListener("visibilitychange", this.onVisibilityChange);
     this.motionQuery.removeEventListener("change", this.onMotionChange);
     this.rootObserver.disconnect();
     this.resizeObserver?.disconnect();
@@ -94,9 +84,42 @@ export class CrowdField {
   }
 
   private onMotionChange = () => {
-    this.syncAnimation();
-    this.draw(performance.now());
+    if (this.isMotionReduced()) {
+      this.stopLoop();
+      this.wavePoints = [];
+      this.clickWave = null;
+      this.cheerLevels.fill(0);
+    }
+    this.draw();
   };
+
+  private onVisibilityChange = () => {
+    if (document.hidden) {
+      this.stopLoop();
+    } else if (this.hasActivity()) {
+      this.startLoop();
+    }
+  };
+
+  private startLoop() {
+    if (this.running || this.isMotionReduced() || document.hidden) return;
+    this.running = true;
+    this.lastTime = performance.now();
+    this.frame = requestAnimationFrame(this.animate);
+  }
+
+  private stopLoop() {
+    cancelAnimationFrame(this.frame);
+    this.running = false;
+  }
+
+  private hasActivity(): boolean {
+    if (this.clickWave || this.wavePoints.length > 0) return true;
+    for (let i = 0; i < this.cheerLevels.length; i += 1) {
+      if (this.cheerLevels[i] > 0.001) return true;
+    }
+    return false;
+  }
 
   private resize = () => {
     const parent = this.canvas.parentElement;
@@ -135,11 +158,7 @@ export class CrowdField {
     this.context.imageSmoothingEnabled = false;
 
     this.cheerLevels = new Float32Array(this.rows * this.cols);
-    this.seatPhases = new Float32Array(this.rows * this.cols);
-    for (let i = 0; i < this.seatPhases.length; i += 1) {
-      this.seatPhases[i] = Math.random() * Math.PI * 2;
-    }
-    this.draw(performance.now());
+    this.draw();
   };
 
   private rowY(r: number): number {
@@ -170,8 +189,13 @@ export class CrowdField {
   }
 
   private pushWavePoint(row: number, col: number, now: number) {
-    this.wavePoints.push({ row, col, expiresAt: now + 340 });
-    if (this.wavePoints.length > 18) {
+    const last = this.wavePoints[this.wavePoints.length - 1];
+    if (last && last.row === row && last.col === col) {
+      last.expiresAt = now + 520;
+      return;
+    }
+    this.wavePoints.push({ row, col, expiresAt: now + 520 });
+    if (this.wavePoints.length > 14) {
       this.wavePoints.shift();
     }
   }
@@ -181,111 +205,72 @@ export class CrowdField {
     const seat = this.pointerSeat(event);
     if (!seat) return;
     this.pushWavePoint(seat.row, seat.col, performance.now());
+    this.startLoop();
   };
 
-  private onPointerDown = (event: PointerEvent) => {
+  private onPointerDown = () => {
     if (this.isMotionReduced()) return;
-    this.isPointerDown = true;
-    const now = performance.now();
-    this.globalCheerUntil = now + 1200;
-    const seat = this.pointerSeat(event);
-    if (seat) {
-      this.pushWavePoint(seat.row, seat.col, now);
-    }
-  };
-
-  private onPointerUp = () => {
-    this.isPointerDown = false;
-  };
-
-  private onPointerLeave = () => {
-    this.isPointerDown = false;
-  };
-
-  private syncAnimation = () => {
-    cancelAnimationFrame(this.frame);
-    if (!this.isMotionReduced() && !document.hidden) {
-      this.lastTime = performance.now();
-      this.frame = requestAnimationFrame(this.animate);
-    }
+    this.clickWave = {
+      startedAt: performance.now(),
+      speed: 7.5,
+      width: 3.2,
+    };
+    this.startLoop();
   };
 
   private animate = (now: number) => {
     const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
     this.step(now, dt);
-    this.draw(now);
-    this.frame = requestAnimationFrame(this.animate);
+    this.draw();
+
+    if (this.hasActivity()) {
+      this.frame = requestAnimationFrame(this.animate);
+    } else {
+      this.running = false;
+    }
   };
 
   private step(now: number, dt: number) {
     this.wavePoints = this.wavePoints.filter((pt) => pt.expiresAt > now);
 
-    if (!this.ambientWave && now >= this.nextAmbientAt && now > this.globalCheerUntil && this.wavePoints.length === 0) {
-      const direction: 1 | -1 = Math.random() < 0.7 ? 1 : -1;
-      this.ambientWave = {
-        startedAt: now,
-        direction,
-        speed: 14,
-        width: 3.4,
-      };
-    }
+    let waveCenterCol = -999;
+    if (this.clickWave) {
+      const elapsed = (now - this.clickWave.startedAt) / 1000;
+      waveCenterCol = -this.clickWave.width + elapsed * this.clickWave.speed;
 
-    let ambientCenterCol = -999;
-    if (this.ambientWave) {
-      const elapsed = (now - this.ambientWave.startedAt) / 1000;
-      const travel = elapsed * this.ambientWave.speed;
-      ambientCenterCol =
-        this.ambientWave.direction === 1
-          ? -this.ambientWave.width + travel
-          : this.cols + this.ambientWave.width - travel;
-
-      if (
-        (this.ambientWave.direction === 1 && ambientCenterCol > this.cols + this.ambientWave.width + 2) ||
-        (this.ambientWave.direction === -1 && ambientCenterCol < -this.ambientWave.width - 2)
-      ) {
-        this.ambientWave = null;
-        this.nextAmbientAt = now + 2600 + Math.random() * 2400;
+      if (waveCenterCol > this.cols + this.clickWave.width + this.rows * 0.28 + 2) {
+        this.clickWave = null;
       }
     }
 
-    const globalActive = now < this.globalCheerUntil || this.isPointerDown;
-    const rateUp = dt * 15;
-    const rateDown = dt * 9;
+    const rateUp = dt * 6.5;
+    const rateDown = dt * 3.4;
 
     for (let r = 0; r < this.rows; r += 1) {
       for (let c = 0; c < this.cols; c += 1) {
-        let cheering = globalActive;
+        let cheering = false;
 
-        if (!cheering && this.wavePoints.length > 0) {
+        if (this.wavePoints.length > 0) {
           for (let i = 0; i < this.wavePoints.length; i += 1) {
             const pt = this.wavePoints[i];
             const dr = r - pt.row;
             const dc = c - pt.col;
-            if (dr * dr + dc * dc < 16) {
+            if (dr * dr + dc * dc < 14) {
               cheering = true;
               break;
             }
           }
         }
 
-        if (!cheering && this.ambientWave) {
-          const slantedCenter = ambientCenterCol - r * 0.25 * this.ambientWave.direction;
-          if (Math.abs(c - slantedCenter) < this.ambientWave.width) {
+        if (!cheering && this.clickWave) {
+          const slantedCenter = waveCenterCol - r * 0.25;
+          if (Math.abs(c - slantedCenter) < this.clickWave.width) {
             cheering = true;
           }
         }
 
         const idx = r * this.cols + c;
-        if (!cheering) {
-          // Lively ambient cheering pockets so spectators are always actively rooting
-          const phase = this.seatPhases[idx] ?? 0;
-          const pulse = Math.sin(now * 0.0032 + phase) * Math.sin(now * 0.0017 + phase * 1.9);
-          if (pulse > 0.56) {
-            cheering = true;
-          }
-        }
-
         const current = this.cheerLevels[idx];
         if (cheering) {
           this.cheerLevels[idx] = Math.min(1, current + rateUp);
@@ -303,7 +288,7 @@ export class CrowdField {
     const baseX = Math.round(x);
 
     if (cheering) {
-      // Arms Up Cheering Frame (exact monochrome sprites from RetroCrowdWidget)
+      // Arms Up Cheering Frame (monochrome sprites from RetroCrowdWidget)
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(baseX + 2 * s, baseY + 2 * s, 2 * s, 2 * s); // Left Hand Up
       ctx.fillRect(baseX + 8 * s, baseY + 2 * s, 2 * s, 2 * s); // Right Hand Up
@@ -327,27 +312,17 @@ export class CrowdField {
     }
   }
 
-  private draw(_now: number) {
+  private draw() {
     const ctx = this.context;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    const reduced = this.isMotionReduced();
     const maxLift = 5 * this.pixelScale;
 
     for (let r = 0; r < this.rows; r += 1) {
       const y = this.rowY(r);
       for (let c = 0; c < this.cols; c += 1) {
         const x = this.offsetX + c * this.cellW;
-        let level: number;
-
-        if (reduced) {
-          // Static diagonal wave snapshot when motion is stopped
-          const diag = Math.abs(c - (this.cols * 0.55 - r * 0.25));
-          level = diag < 3 ? 1 : 0;
-        } else {
-          level = this.cheerLevels[r * this.cols + c] ?? 0;
-        }
-
+        const level = this.cheerLevels[r * this.cols + c] ?? 0;
         const isCheering = level > 0.35;
         const lift = level * maxLift;
         this.drawSpectator(x, y, isCheering, lift);
